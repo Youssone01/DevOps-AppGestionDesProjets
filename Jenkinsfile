@@ -20,8 +20,18 @@ pipeline {
 
         stage('Push Docker Hub') {
             steps {
-                sh 'docker push $DOCKER_USER/gestion-backend:latest'
-                sh 'docker push $DOCKER_USER/gestion-frontend:latest'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push "$DOCKER_USER/gestion-backend:latest"
+                        docker push "$DOCKER_USER/gestion-frontend:latest"
+                        docker logout
+                    '''
+                }
             }
         }
     }
